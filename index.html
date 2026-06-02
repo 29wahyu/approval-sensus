@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Approval Sensus Kebun</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; font-size: 13px; background: #f5f7fb; color: #263238; }
+    header { background: #0b4f77; color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { margin: 0; font-size: 20px; }
+    .header-logo { max-height: 70px; width: auto; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+    .nav { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .nav button { border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; background: rgba(255,255,255,0.15); color: white; transition: transform .15s ease; font-size: 12px; }
+    .nav button.active, .nav button:hover { background: white; color: #0b4f77; transform: translateY(-1px); }
+    .container { padding: 20px; max-width: 1280px; margin: 0 auto; }
+    .card-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; margin-bottom: 24px; }
+    .card { background: white; border-radius: 16px; box-shadow: 0 8px 24px rgba(8,22,44,.06); padding: 20px; }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { background: #f4fbff; }
+    .card.compact { padding: 10px; min-height: 150px; }
+    .card.compact h2 { font-size: 13px; }
+    .card.compact p.count { font-size: 24px; }
+    .card.compact .btn.small { padding: 7px 10px; font-size: 12px; }
+    .card h2 { margin: 0 0 8px; font-size: 13px; color: #0f4c6f; }
+    .card p.count { font-size: 24px; margin: 0 0 6px; color: #0b3f61; }
+    .card ul { margin: 0; padding-left: 16px; color: #37474f; display: none; max-height: 120px; overflow-y: auto; font-size: 13px; }
+    .card ul.visible { display: block; }
+    .field.ratio-field label { color: #0b4f77; font-size: 14px; letter-spacing: .02em; }
+    .field.ratio-field span, .highlight-value { display: block; font-weight: 700; color: #0b4f77; background: #e9f4ff; border-color: #b8daf1; padding: 10px 12px; border-radius: 10px; }
+    .section-title h2 { font-size: 16px; margin: 0; }
+    .field label { font-size: 13px; }
+    .field span { display: block; padding: 10px 12px; background: #f4f8fc; border-radius: 12px; border: 1px solid #dce9f5; color: #102a43; font-size: 13px; }
+    select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #cfd8dc; background: white; color: #1e3a52; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e0e6ed; }
+    th { background: #eff4fb; color: #0b4f77; font-weight: 700; font-size: 13px; }
+    tbody tr:hover { background: #f7fbff; }
+    .btn { border: none; border-radius: 12px; padding: 12px 18px; cursor: pointer; font-weight: 700; transition: transform .15s ease; font-size: 13px; }
+    .btn.primary { background: #0b4f77; color: white; }
+    .btn.secondary { background: #eceff4; color: #324248; }
+    .history-row { display: flex; gap: 16px; overflow-x: auto; padding-top: 12px; }
+    .history-card { min-width: 160px; background: #eef5fb; border-radius: 14px; padding: 14px; border: 1px solid #d8e6f5; }
+    .history-card strong { display: block; margin-bottom: 6px; color: #0b4f77; }
+    .history-card span { display: block; color: #324248; font-size: 14px; }
+    .pagination-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; }
+    .pagination-row button { padding: 8px 12px; }
+    .section-title { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 12px; }
+    .section-title h2 { margin: 0; font-size: 20px; }
+    .page-meta { color: #455a64; font-size: 13px; margin-top: 6px; line-height: 1.5; }
+    .page-meta span { display: block; }
+    .panel { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(8,22,44,.06); margin-bottom: 24px; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-weight: 600; color: #455a64; }
+    .field span { display: block; padding: 12px 14px; background: #f4f8fc; border-radius: 12px; border: 1px solid #dce9f5; color: #102a43; }
+    input, select, button, textarea { font: inherit; }
+    input, select, textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #cfd8dc; background: white; color: #1e3a52; }
+    textarea { resize: vertical; min-height: 80px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    #page-kasie table { font-size: 13px; }
+    #page-kasie th, #page-kasie td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e0e6ed; }
+    th { background: #eff4fb; color: #0b4f77; font-weight: 700; }
+    tbody tr:hover { background: #f7fbff; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .btn { border: none; border-radius: 12px; padding: 14px 22px; cursor: pointer; font-weight: 700; transition: transform .15s ease, opacity .15s ease; }
+    .btn.primary { background: #0b4f77; color: white; }
+    .btn.secondary { background: #eceff4; color: #324248; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled,
+    .btn[disabled] { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn:disabled:hover,
+    .btn[disabled]:hover { transform: none; }
+    .summary-row td { background: #eef5fb; font-weight: 700; }
+    .hidden { display: none; }
+    .placeholder { color: #607d8b; font-style: italic; }
+    .footer { padding: 18px 24px; text-align: center; color: #546e7a; font-size: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 16px 20px; background: #0b4f77; color: white; }
+    .header-left { display: flex; align-items: flex-start; gap: 16px; }
+    .header-brand { display: flex; flex-direction: column; gap: 10px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-logo { max-height: 70px; width: auto; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+    .header h1 { margin: 0; font-size: 20px; }
+    .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav button { border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; background: rgba(255,255,255,0.15); color: white; transition: transform .15s ease; font-size: 12px; }
+    .nav button.active, .nav button:hover { background: white; color: #0b4f77; transform: translateY(-1px); }
+    
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <img src="bai.jpg" alt="Logo" class="header-logo" />
+      <div class="header-brand">
+        <h1>Approval Sensus Kebun</h1>
+        <div class="nav">
+          <button class="tab-button active" data-page="kasie">Approval Kasie Estate</button>
+          <button class="tab-button" data-page="estate">Approval Estate Manager</button>
+          <button class="tab-button" data-page="general">Approval General Manager</button>
+          <button class="tab-button" data-page="view">View Data</button>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="auth-button" class="btn secondary" onclick="toggleAuth()">Login</button>
+    </div>
+  </header>
+  <main class="container">
+    <section id="page-kasie">
+      <div class="section-title">
+        <div>
+          <h2>Dashboard Approval - Kasie Estate</h2>
+          <div class="page-meta"><span>Report Kegitan E-Sensus PT. BJAP 02</span><span>Periode Cawu 1-2026</span></div>
+        </div>
+      </div>
+      <div class="card-row">
+        <div class="card compact">
+          <h2>Blok sudah upload</h2>
+          <p class="count" id="count-upload">12</p>
+          <button class="btn secondary small" onclick="toggleList('list-upload')">List</button>
+          <ul id="list-upload"></ul>
+        </div>
+        <div class="card compact">
+          <h2>Blok belum approve</h2>
+          <p class="count" id="count-belum-approve">3</p>
+          <button class="btn secondary small" onclick="toggleList('list-belum-approve')">List</button>
+          <ul id="list-belum-approve"></ul>
+        </div>
+        <div class="card compact">
+          <h2>Blok batal approve / belum approve ulang</h2>
+          <p class="count" id="count-batal-reapprove">2</p>
+          <button class="btn secondary small" onclick="toggleList('list-batal-reapprove')">List</button>
+          <ul id="list-batal-reapprove"></ul>
+        </div>
+        <div class="card compact">
+          <h2>Blok reject Estate Manager / belum approve ulang</h2>
+          <p class="count" id="count-reject-estate">1</p>
+          <button class="btn secondary small" onclick="toggleList('list-reject-estate')">List</button>
+          <ul id="list-reject-estate"></ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="field-grid">
+          <div class="field">
+            <label>Pilih Blok</label>
+            <select id="blok-select"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">
+          <h2>Detail Blok Terpilih</h2>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Jumlah pokok sensus</label><span id="detail-pokok">-</span></div>
+          <div class="field"><label>Pokok sampel minimal</label><span id="detail-sampel">-</span></div>
+          <div class="field"><label>Jumlah janjang sensus</label><span id="detail-janjang">-</span></div>
+          <div class="field ratio-field"><label>Janjang per pokok sensus</label><span id="detail-rasio">-</span></div>
+          <div class="field"><label>Status verifikasi GPS</label><span id="detail-gps">-</span></div>
+          <div class="field"><label>Tahun tanam</label><span id="detail-tahun">-</span></div>
+          <div class="field"><label>Varietas</label><span id="detail-varietas">-</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title"><h2>Histori Realisasi 4 Periode Sebelumnya</h2></div>
+        <div id="history-body" class="history-row"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title"><h2>Data Foto dan Sensus</h2></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Blok</th>
+              <th>Pokok ke-</th>
+              <th>Janjang sensus</th>
+              <th>Nama file foto 1</th>
+              <th>Nama file foto 2</th>
+              <th>Waktu foto 1</th>
+              <th>Waktu foto 2</th>
+            </tr>
+          </thead>
+          <tbody id="photo-table"></tbody>
+        </table>
+        <div class="pagination-row">
+          <button class="btn secondary" id="photo-prev" onclick="changePhotoPage(-1)">Prev</button>
+          <span id="photo-page-info">Page 1 / 1</span>
+          <button class="btn secondary" id="photo-next" onclick="changePhotoPage(1)">Next</button>
+        </div>
+        <div class="button-row">
+          <button class="btn primary" onclick="handleAction('approve')">Approve</button>
+          <button id="kasie-batal-button" class="btn secondary" onclick="handleAction('batal')">Batal Approve</button>
+          <button class="btn secondary" onclick="exportTableToCSV('photo-table','kasie-estate.csv')">Export CSV</button>
+        </div>
+        <div class="field-grid" style="margin-top: 16px;">
+          <div class="field">
+            <label>Catatan Batal Approve</label>
+            <textarea id="reject-note-textarea" rows="3" placeholder="Masukkan catatan batal approve untuk blok terpilih"></textarea>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="btn primary" onclick="saveRejectNote()">Simpan Catatan</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-kasie-table" class="hidden">
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>Data Foto dan Sensus</h2>
+            <div class="page-meta"><span>Report Kegitan E-Sensus PT. BJAP 02</span><span>Periode Cawu 1-2026</span></div>
+          </div>
+          <button class="btn secondary" onclick="showEstatePage()">Kembali</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Blok</th>
+              <th>Pokok ke-</th>
+              <th>Janjang sensus</th>
+              <th>Nama file foto 1</th>
+              <th>Nama file foto 2</th>
+              <th>Waktu foto 1</th>
+              <th>Waktu foto 2</th>
+            </tr>
+          </thead>
+          <tbody id="photo-table-only"></tbody>
+        </table>
+        <div class="pagination-row">
+          <button class="btn secondary" id="photo-only-prev" onclick="changePhotoOnlyPage(-1)">Prev</button>
+          <span id="photo-only-page-info">Page 1 / 1</span>
+          <button class="btn secondary" id="photo-only-next" onclick="changePhotoOnlyPage(1)">Next</button>
+        </div>
+        <div class="button-row">
+          <button class="btn secondary" onclick="exportTableToCSV('photo-table-only','kasie-estate.csv')">Export CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-estate" class="hidden">
+      <div class="section-title">
+        <div>
+          <h2>Approval Estate Manager</h2>
+          <div class="page-meta"><span>Report Kegitan E-Sensus PT. BJAP 02</span><span>Periode Cawu 1-2026</span></div>
+        </div>
+      </div>
+      <div class="card-row">
+        <div class="card clickable" onclick="populateEstateTable('approved')">
+          <h2>Blok sudah approve Kasie Estate</h2>
+          <p class="count" id="count-approved-kasie">0</p>
+          <ul id="list-approved-kasie"></ul>
+        </div>
+        <div class="card clickable" onclick="populateEstateTable('pending')">
+          <h2>Blok belum approve Estate Manager</h2>
+          <p class="count" id="count-pending-estate">0</p>
+          <ul id="list-pending-estate"></ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Blok</th>
+              <th>Jumlah pokok sensus</th>
+              <th>Jumlah pokok sampel minimal</th>
+              <th>Jumlah janjang sensus</th>
+              <th>Janjang per pokok blok</th>
+              <th>Action</th>
+              <th>Detail</th>
+              <th>Catatan Reject</th>
+            </tr>
+          </thead>
+          <tbody id="estate-table"></tbody>
+        </table>
+        <div class="pagination-row">
+          <button class="btn secondary" id="estate-prev" onclick="changeEstatePage(-1)">Prev</button>
+          <span id="estate-page-info">Page 1 / 1</span>
+          <button class="btn secondary" id="estate-next" onclick="changeEstatePage(1)">Next</button>
+        </div>
+        <div class="button-row">
+          <button class="btn secondary" onclick="exportTableToCSV('estate-table','estate-manager.csv')">Export CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-estate-detail" class="hidden">
+      <div class="panel">
+        <div class="section-title">
+          <div>
+            <h2>Detail Blok untuk Estate Manager</h2>
+            <div class="page-meta"><span>Report Kegitan E-Sensus PT. BJAP 02</span><span>Periode Cawu 1-2026</span></div>
+          </div>
+          <div>
+            <button class="btn secondary" onclick="showEstatePage()">Kembali</button>
+            <button class="btn secondary" onclick="exportEstateDetailCSV()">Export CSV</button>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field"><label>Blok</label><span id="estate-detail-blok">-</span></div>
+          <div class="field"><label>Jumlah pokok sensus</label><span id="estate-detail-pokok">-</span></div>
+          <div class="field"><label>Pokok sampel minimal</label><span id="estate-detail-sampel">-</span></div>
+          <div class="field"><label>Jumlah janjang sensus</label><span id="estate-detail-janjang">-</span></div>
+          <div class="field ratio-field"><label>Janjang per pokok blok</label><span id="estate-detail-rasio">-</span></div>
+          <div class="field"><label>Status persetujuan Kasie</label><span id="estate-detail-status">-</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-general" class="hidden">
+      <div class="section-title">
+        <div>
+          <h2>Approval General Manager</h2>
+          <div class="page-meta"><span>Report Kegitan E-Sensus PT. BJAP 02</span><span>Periode Cawu 1-2026</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="field-grid">
+          <div class="field">
+            <label>Pilih data estate</label>
+            <select id="general-estate-filter">
+              <option value="estate1">Estate 1</option>
+              <option value="estate2">Estate 2</option>
+              <option value="estate3">Estate 3</option>
+              <option value="pt">Rekap seluruh PT</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-row">
+        <div class="card">
+          <h2>Jumlah blok sampel</h2>
+          <p class="count" id="gm-blok-sampel">0</p>
+        </div>
+        <div class="card">
+          <h2>Blok tersensus</h2>
+          <p class="count" id="gm-blok-tersensus">0</p>
+        </div>
+        <div class="card">
+          <h2>Jumlah pokok sensus</h2>
+          <p class="count" id="gm-pokok-sensus">0</p>
+        </div>
+        <div class="card">
+          <h2>Jumlah janjang sampel</h2>
+          <p class="count" id="gm-janjang-sampel">0</p>
+        </div>
+        <div class="card">
+          <h2>Janjang per pokok</h2>
+          <p class="count" id="gm-rasio">0</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Estate</th>
+              <th>Kebun</th>
+              <th>Afdeling</th>
+              <th>Jumlah Blok Sampel</th>
+              <th>Jumlah Blok Tersensus</th>
+              <th>Jumlah Pokok Sensus</th>
+              <th>Jumlah Janjang Sampel</th>
+              <th>Janjang per Pokok</th>
+            </tr>
+          </thead>
+          <tbody id="gm-table"></tbody>
+        </table>
+        <div class="button-row">
+          <button id="gm-approve-button" class="btn primary" onclick="handleGeneralApprove()">Approve</button>
+          <button class="btn secondary" onclick="exportTableToCSV('gm-table','general-manager.csv')">Export CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-view" class="hidden">
+      <div class="panel">
+        <h2>View Data Sensus</h2>
+        <div class="page-meta"><span>Report Kegitan E-Sensus PT. BJAP 02</span><span>Periode Cawu 1-2026</span></div>
+        <div class="field-grid">
+          <div class="field">
+            <label>Periode</label>
+            <select id="view-periode-select"></select>
+          </div>
+          <div class="field">
+            <label>Estate</label>
+            <select id="view-estate-select"></select>
+          </div>
+          <div class="field">
+            <label>Kebun</label>
+            <select id="view-kebun-select"></select>
+          </div>
+          <div class="field">
+            <label>Afdeling</label>
+            <select id="view-afdeling-select"></select>
+          </div>
+        </div>
+        <div class="button-row">
+          <button class="btn primary" onclick="filterViewData()">Submit</button>
+        </div>
+      </div>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Estate</th>
+              <th>Kebun</th>
+              <th>Afdeling</th>
+              <th>Blok</th>
+              <th>Jumlah Pokok Sampel</th>
+              <th>Jumlah Pokok Sensus</th>
+              <th>Jumlah Janjang Sensus</th>
+              <th>Janjang per Pokok</th>
+              <th>Catatan Batal Approve Kasie Estate</th>
+              <th>Catatan Reject Estate</th>
+            </tr>
+          </thead>
+          <tbody id="view-table"></tbody>
+        </table>
+        <div class="pagination-row">
+          <button class="btn secondary" id="view-prev" onclick="changeViewPage(-1)">Prev</button>
+          <span id="view-page-info">Page 1 / 1</span>
+          <button class="btn secondary" id="view-next" onclick="changeViewPage(1)">Next</button>
+        </div>
+        <div class="button-row">
+          <button class="btn secondary" onclick="exportTableToCSV('view-table','view-data.csv')">Export CSV</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">Demo halaman approval Kasie Estate untuk alur persetujuan sensus kebun.</footer>
+
+  <script>
+    const blocks = [
+      { id: 'A01', name: 'Blok A01', pokok: 120, sampel: 12, janjang: 620, rasio: '5.17', gps: 'Terverifikasi', tahun: '2019', varietas: 'KS-1', history: [
+          { periode: 'Q4 2025', janjang: 600, pokok: 118, note: 'Stabil' },
+          { periode: 'Q3 2025', janjang: 590, pokok: 119, note: 'Normal' },
+          { periode: 'Q2 2025', janjang: 605, pokok: 120, note: 'Baik' },
+          { periode: 'Q1 2025', janjang: 580, pokok: 117, note: 'Sedikit turun' },
+        ], photos: [
+          { pokok: 1, janjang: 5, file1: 'A01_1_1.jpg', file2: 'A01_1_2.jpg', time1: '2026-05-20 08:15', time2: '2026-05-20 08:18' },
+          { pokok: 2, janjang: 6, file1: 'A01_2_1.jpg', file2: 'A01_2_2.jpg', time1: '2026-05-20 08:25', time2: '2026-05-20 08:29' },
+        ] },
+      { id: 'B03', name: 'Blok B03', pokok: 98, sampel: 10, janjang: 510, rasio: '5.20', gps: 'Belum terverifikasi', tahun: '2020', varietas: 'PB-1', history: [
+          { periode: 'Q4 2025', janjang: 500, pokok: 97, note: 'Sesuaikan' },
+          { periode: 'Q3 2025', janjang: 520, pokok: 98, note: 'Cukup' },
+          { periode: 'Q2 2025', janjang: 530, pokok: 99, note: 'Naik sedikit' },
+          { periode: 'Q1 2025', janjang: 515, pokok: 98, note: 'Stabil' },
+        ], photos: [
+          { pokok: 1, janjang: 4, file1: 'B03_1_1.jpg', file2: 'B03_1_2.jpg', time1: '2026-05-18 09:05', time2: '2026-05-18 09:09' },
+          { pokok: 2, janjang: 5, file1: 'B03_2_1.jpg', file2: 'B03_2_2.jpg', time1: '2026-05-18 09:35', time2: '2026-05-18 09:38' },
+        ] },
+      { id: 'C12', name: 'Blok C12', pokok: 134, sampel: 14, janjang: 720, rasio: '5.37', gps: 'Terverifikasi', tahun: '2018', varietas: 'PB-2', history: [
+          { periode: 'Q4 2025', janjang: 710, pokok: 132, note: 'Baik' },
+          { periode: 'Q3 2025', janjang: 705, pokok: 131, note: 'Konsisten' },
+          { periode: 'Q2 2025', janjang: 715, pokok: 133, note: 'Stabil' },
+          { periode: 'Q1 2025', janjang: 700, pokok: 132, note: 'Baik' },
+        ], photos: [
+          { pokok: 1, janjang: 6, file1: 'C12_1_1.jpg', file2: 'C12_1_2.jpg', time1: '2026-05-22 07:55', time2: '2026-05-22 07:58' },
+          { pokok: 2, janjang: 6, file1: 'C12_2_1.jpg', file2: 'C12_2_2.jpg', time1: '2026-05-22 08:12', time2: '2026-05-22 08:16' },
+        ] }
+    ];
+
+    const dashboard = {
+      upload: ['A01', 'B03', 'C12', 'D05', 'E07', 'F09', 'G11', 'H02', 'I04', 'J06', 'K08', 'L10'],
+      belumApprove: ['B03', 'C12', 'E07'],
+      batalReapprove: ['D05', 'F09'],
+      rejectEstate: ['H02']
+    };
+
+    const estateBlocks = [
+      { id: 'A01', name: 'Blok A01', pokok: 120, sampel: 12, janjang: 620, rasio: '5.17', status: 'Approve Kasie'},
+      { id: 'B03', name: 'Blok B03', pokok: 98, sampel: 10, janjang: 510, rasio: '5.20', status: 'Approve Kasie'},
+      { id: 'C12', name: 'Blok C12', pokok: 134, sampel: 14, janjang: 720, rasio: '5.37', status: 'Approve Kasie'},
+      { id: 'D05', name: 'Blok D05', pokok: 110, sampel: 11, janjang: 575, rasio: '5.23', status: 'Pending Estate'},
+      { id: 'E07', name: 'Blok E07', pokok: 105, sampel: 10, janjang: 530, rasio: '5.05', status: 'Pending Estate'},
+      { id: 'F09', name: 'Blok F09', pokok: 92, sampel: 9, janjang: 465, rasio: '5.05', status: 'Pending Estate'}
+    ];
+
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const pages = document.querySelectorAll('main section');
+    const select = document.getElementById('blok-select');
+    const generalSelect = document.getElementById('general-estate-filter');
+    const viewPeriodeSelect = document.getElementById('view-periode-select');
+    const viewEstateSelect = document.getElementById('view-estate-select');
+    const viewKebunSelect = document.getElementById('view-kebun-select');
+    const viewAfdelingSelect = document.getElementById('view-afdeling-select');
+    const rejectNoteTextarea = document.getElementById('reject-note-textarea');
+    const kasieBatalButton = document.getElementById('kasie-batal-button');
+    const rejectNotes = {};
+    const estateRejectNotes = {};
+    let currentPhotoPage = 1;
+    const photoRowsPerPage = 10;
+    let currentPhotoRows = [];
+    let currentEstatePage = 1;
+    let currentViewPage = 1;
+    const rowsPerPage = 10;
+    let currentEstateRows = [];
+    let currentViewRows = [];
+
+    function changePage(page) {
+      pages.forEach(section => section.classList.toggle('hidden', section.id !== 'page-' + page));
+      tabButtons.forEach(button => button.classList.toggle('active', button.dataset.page === page));
+    }
+
+    function renderPhotoTable() {
+      const tableBody = document.getElementById('photo-table');
+      const pageCount = Math.max(1, Math.ceil(currentPhotoRows.length / photoRowsPerPage));
+      if (currentPhotoPage > pageCount) currentPhotoPage = pageCount;
+      const startIndex = (currentPhotoPage - 1) * photoRowsPerPage;
+      const pageRows = currentPhotoRows.slice(startIndex, startIndex + photoRowsPerPage);
+      let tableHtml = pageRows.map(item => `
+        <tr>
+          <td>${item.blockName}</td>
+          <td>${item.pokok}</td>
+          <td>${item.janjang}</td>
+          <td>${item.file1}</td>
+          <td>${item.file2}</td>
+          <td>${item.time1}</td>
+          <td>${item.time2}</td>
+        </tr>`).join('');
+      const blankRows = photoRowsPerPage - pageRows.length;
+      for (let i = 0; i < blankRows; i++) {
+        tableHtml += '<tr class="placeholder"><td colspan="7">&nbsp;</td></tr>';
+      }
+      tableBody.innerHTML = tableHtml;
+      document.getElementById('photo-page-info').textContent = `Page ${currentPhotoPage} / ${pageCount}`;
+      document.getElementById('photo-prev').disabled = currentPhotoPage <= 1;
+      document.getElementById('photo-next').disabled = currentPhotoPage >= pageCount;
+    }
+
+    function changePhotoPage(delta) {
+      const pageCount = Math.max(1, Math.ceil(currentPhotoRows.length / photoRowsPerPage));
+      currentPhotoPage = Math.min(Math.max(1, currentPhotoPage + delta), pageCount);
+      renderPhotoTable();
+    }
+
+    tabButtons.forEach(button => button.addEventListener('click', () => changePage(button.dataset.page)));
+    document.getElementById('estate-table').addEventListener('click', event => {
+      const button = event.target.closest('.estate-detail-btn');
+      if (!button) return;
+      const blockId = button.dataset.id;
+      if (blockId) showKasieTable(blockId);
+    });
+
+    function populateDashboard() {
+      document.getElementById('count-upload').textContent = dashboard.upload.length;
+      document.getElementById('count-belum-approve').textContent = dashboard.belumApprove.length;
+      document.getElementById('count-batal-reapprove').textContent = dashboard.batalReapprove.length;
+      document.getElementById('count-reject-estate').textContent = dashboard.rejectEstate.length;
+
+      document.getElementById('list-upload').innerHTML = dashboard.upload.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('list-belum-approve').innerHTML = dashboard.belumApprove.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('list-batal-reapprove').innerHTML = dashboard.batalReapprove.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('list-reject-estate').innerHTML = dashboard.rejectEstate.map(item => `<li>${item}</li>`).join('');
+    }
+
+    function populateBlocks() {
+      select.innerHTML = blocks.map(block => `<option value="${block.id}">${block.name}</option>`).join('');
+      select.addEventListener('change', () => updateDetails(select.value));
+      updateDetails(blocks[0].id);
+    }
+
+    function populateEstateDashboard() {
+      const approved = estateBlocks.filter(item => item.status.includes('Approve Kasie'));
+      const pending = estateBlocks.filter(item => item.status === 'Pending Estate');
+
+      document.getElementById('count-approved-kasie').textContent = approved.length;
+      document.getElementById('count-pending-estate').textContent = pending.length;
+      document.getElementById('list-approved-kasie').innerHTML = approved.map(item => `<li>${item.id}</li>`).join('');
+      document.getElementById('list-pending-estate').innerHTML = pending.map(item => `<li>${item.id}</li>`).join('');
+    }
+
+    function populateEstateTable(filter = 'approved') {
+      currentEstateRows = estateBlocks.filter(item => filter === 'approved' ? item.status.includes('Approve Kasie') : item.status === 'Pending Estate');
+      currentEstatePage = 1;
+      renderEstateTable();
+    }
+
+    function renderEstateTable() {
+      const tableBody = document.getElementById('estate-table');
+      const pageCount = Math.max(1, Math.ceil(currentEstateRows.length / rowsPerPage));
+      if (currentEstatePage > pageCount) currentEstatePage = pageCount;
+      const startIndex = (currentEstatePage - 1) * rowsPerPage;
+      const pageRows = currentEstateRows.slice(startIndex, startIndex + rowsPerPage);
+      let tableHtml = pageRows.map((item, index) => {
+        const note = (estateRejectNotes[item.id] || '').trim();
+        const rejectDisabled = note ? '' : 'disabled';
+        return `
+        <tr>
+          <td>${startIndex + index + 1}</td>
+          <td>${item.name}</td>
+          <td>${item.pokok}</td>
+          <td>${item.sampel}</td>
+          <td>${item.janjang}</td>
+          <td class="highlight-value">${item.rasio}</td>
+          <td><button class="btn primary" onclick="handleEstateAction('approve','${item.id}')">Approve</button> <button class="btn secondary" onclick="handleEstateAction('reject','${item.id}')" ${rejectDisabled}>Reject</button></td>
+          <td><button class="btn secondary estate-detail-btn" data-id="${item.id}">Detail</button></td>
+          <td><input type="text" class="reject-note-input" data-id="${item.id}" value="${estateRejectNotes[item.id] || ''}" placeholder="Catatan reject" oninput="setEstateRejectNoteValue('${item.id}', this.value)"></td>
+        </tr>`;
+      }).join('');
+      const blankRows = rowsPerPage - pageRows.length;
+      for (let i = 0; i < blankRows; i++) {
+        tableHtml += '<tr class="placeholder"><td colspan="9">&nbsp;</td></tr>';
+      }
+      tableBody.innerHTML = tableHtml;
+      document.getElementById('estate-page-info').textContent = `Page ${currentEstatePage} / ${pageCount}`;
+      document.getElementById('estate-prev').disabled = currentEstatePage <= 1;
+      document.getElementById('estate-next').disabled = currentEstatePage >= pageCount;
+    }
+
+    function changeEstatePage(delta) {
+      const pageCount = Math.max(1, Math.ceil(currentEstateRows.length / rowsPerPage));
+      currentEstatePage = Math.min(Math.max(1, currentEstatePage + delta), pageCount);
+      renderEstateTable();
+    }
+
+    function showEstateDetail(blockId) {
+      showKasieTable(blockId);
+    }
+
+    function showKasieTable(blockId) {
+      const block = blocks.find(item => item.id === blockId);
+      if (!block) return;
+      currentPhotoRows = block.photos.map(item => ({ ...item, blockName: block.name }));
+      currentPhotoPage = 1;
+      renderPhotoTableOnly();
+      changePage('kasie-table');
+    }
+
+    function renderPhotoTableOnly() {
+      const tableBody = document.getElementById('photo-table-only');
+      const pageCount = Math.max(1, Math.ceil(currentPhotoRows.length / photoRowsPerPage));
+      if (currentPhotoPage > pageCount) currentPhotoPage = pageCount;
+      const startIndex = (currentPhotoPage - 1) * photoRowsPerPage;
+      const pageRows = currentPhotoRows.slice(startIndex, startIndex + photoRowsPerPage);
+      let tableHtml = pageRows.map(item => `
+        <tr>
+          <td>${item.blockName}</td>
+          <td>${item.pokok}</td>
+          <td>${item.janjang}</td>
+          <td>${item.file1}</td>
+          <td>${item.file2}</td>
+          <td>${item.time1}</td>
+          <td>${item.time2}</td>
+        </tr>`).join('');
+      const blankRows = photoRowsPerPage - pageRows.length;
+      for (let i = 0; i < blankRows; i++) {
+        tableHtml += '<tr class="placeholder"><td colspan="7">&nbsp;</td></tr>';
+      }
+      tableBody.innerHTML = tableHtml;
+      document.getElementById('photo-only-page-info').textContent = `Page ${currentPhotoPage} / ${pageCount}`;
+      document.getElementById('photo-only-prev').disabled = currentPhotoPage <= 1;
+      document.getElementById('photo-only-next').disabled = currentPhotoPage >= pageCount;
+    }
+
+    function changePhotoOnlyPage(delta) {
+      const pageCount = Math.max(1, Math.ceil(currentPhotoRows.length / photoRowsPerPage));
+      currentPhotoPage = Math.min(Math.max(1, currentPhotoPage + delta), pageCount);
+      renderPhotoTableOnly();
+    }
+
+    function showEstatePage() {
+      changePage('estate');
+    }
+
+    function setEstateRejectNoteValue(blockId, value) {
+      estateRejectNotes[blockId] = value;
+      renderEstateTable();
+    }
+
+    function handleEstateAction(action, blockId) {
+      if (action === 'reject') {
+        const note = (estateRejectNotes[blockId] || '').trim();
+        if (!note) {
+          alert('Catatan reject wajib diisi sebelum melakukan reject.');
+          return;
+        }
+      }
+      const message = action === 'approve'
+        ? `Blok ${blockId} disetujui oleh Estate Manager.`
+        : `Blok ${blockId} direject oleh Estate Manager.`;
+      alert(message);
+    }
+
+    const generalManagerData = {
+      estate1: [
+        { estate: 'Estate 1', kebun: '1', afdeling: '1', blokSampel: 8, blokTersensus: 8, pokokSensus: 820, janjangSampel: 410, rasio: 5.0 },
+        { estate: 'Estate 1', kebun: '1', afdeling: '2', blokSampel: 7, blokTersensus: 7, pokokSensus: 700, janjangSampel: 350, rasio: 5.0 },
+        { estate: 'Estate 1', kebun: '1', afdeling: '3', blokSampel: 6, blokTersensus: 6, pokokSensus: 600, janjangSampel: 300, rasio: 5.0 },
+        { estate: 'Estate 1', kebun: '1', afdeling: '4', blokSampel: 5, blokTersensus: 5, pokokSensus: 500, janjangSampel: 250, rasio: 5.0 },
+        { estate: 'Estate 1', kebun: '2', afdeling: '5', blokSampel: 9, blokTersensus: 9, pokokSensus: 900, janjangSampel: 450, rasio: 5.0 },
+        { estate: 'Estate 1', kebun: '2', afdeling: '6', blokSampel: 8, blokTersensus: 8, pokokSensus: 800, janjangSampel: 400, rasio: 5.0 },
+        { estate: 'Estate 1', kebun: '2', afdeling: '7', blokSampel: 7, blokTersensus: 7, pokokSensus: 700, janjangSampel: 350, rasio: 5.0 },
+        { estate: 'Estate 1', kebun: '2', afdeling: '8', blokSampel: 6, blokTersensus: 6, pokokSensus: 600, janjangSampel: 300, rasio: 5.0 },
+        { estate: 'Estate 1', kebun: '2', afdeling: '9', blokSampel: 5, blokTersensus: 5, pokokSensus: 500, janjangSampel: 250, rasio: 5.0 }
+      ],
+      estate2: [
+        { estate: 'Estate 2', kebun: '1', afdeling: 'B1', blokSampel: 7, blokTersensus: 7, pokokSensus: 700, janjangSampel: 350, rasio: 5.0 },
+        { estate: 'Estate 2', kebun: '1', afdeling: 'B2', blokSampel: 6, blokTersensus: 6, pokokSensus: 600, janjangSampel: 300, rasio: 5.0 }
+      ],
+      estate3: [
+        { estate: 'Estate 3', kebun: '1', afdeling: 'C1', blokSampel: 9, blokTersensus: 9, pokokSensus: 900, janjangSampel: 450, rasio: 5.0 },
+        { estate: 'Estate 3', kebun: '1', afdeling: 'C2', blokSampel: 4, blokTersensus: 4, pokokSensus: 400, janjangSampel: 200, rasio: 5.0 }
+      ]
+    };
+
+    const viewData = [
+      { periode: 'Q1 2026', estate: 'Estate 1', kebun: '1', afdeling: '1', blok: 'A01', pokokSampel: 12, pokokSensus: 120, janjangSensus: 620, rasio: 5.17 },
+      { periode: 'Q1 2026', estate: 'Estate 1', kebun: '1', afdeling: '2', blok: 'A02', pokokSampel: 10, pokokSensus: 100, janjangSensus: 510, rasio: 5.10 },
+      { periode: 'Q1 2026', estate: 'Estate 1', kebun: '1', afdeling: '3', blok: 'A03', pokokSampel: 13, pokokSensus: 130, janjangSensus: 690, rasio: 5.31 },
+      { periode: 'Q1 2026', estate: 'Estate 1', kebun: '2', afdeling: '5', blok: 'B01', pokokSampel: 9, pokokSensus: 90, janjangSensus: 455, rasio: 5.06 },
+      { periode: 'Q1 2026', estate: 'Estate 1', kebun: '2', afdeling: '6', blok: 'B02', pokokSampel: 11, pokokSensus: 110, janjangSensus: 555, rasio: 5.05 },
+      { periode: 'Q2 2026', estate: 'Estate 2', kebun: '1', afdeling: 'B1', blok: 'C01', pokokSampel: 11, pokokSensus: 110, janjangSensus: 560, rasio: 5.09 },
+      { periode: 'Q2 2026', estate: 'Estate 2', kebun: '1', afdeling: 'B2', blok: 'C02', pokokSampel: 10, pokokSensus: 100, janjangSensus: 510, rasio: 5.10 },
+      { periode: 'Q2 2026', estate: 'Estate 2', kebun: '2', afdeling: 'B3', blok: 'C03', pokokSampel: 12, pokokSensus: 120, janjangSensus: 620, rasio: 5.17 },
+      { periode: 'Q2 2026', estate: 'Estate 3', kebun: '1', afdeling: 'C1', blok: 'D01', pokokSampel: 14, pokokSensus: 140, janjangSensus: 760, rasio: 5.43 },
+      { periode: 'Q2 2026', estate: 'Estate 3', kebun: '1', afdeling: 'C2', blok: 'D02', pokokSampel: 8, pokokSensus: 80, janjangSensus: 420, rasio: 5.25 },
+      { periode: 'Q3 2026', estate: 'Estate 1', kebun: '2', afdeling: '7', blok: 'B03', pokokSampel: 12, pokokSensus: 120, janjangSensus: 620, rasio: 5.17 },
+      { periode: 'Q3 2026', estate: 'Estate 2', kebun: '1', afdeling: 'B1', blok: 'C04', pokokSampel: 9, pokokSensus: 90, janjangSensus: 455, rasio: 5.06 },
+      { periode: 'Q3 2026', estate: 'Estate 3', kebun: '2', afdeling: 'C3', blok: 'D03', pokokSampel: 10, pokokSensus: 100, janjangSensus: 520, rasio: 5.20 },
+      { periode: 'Q3 2026', estate: 'Estate 4', kebun: '1', afdeling: 'D1', blok: 'E01', pokokSampel: 7, pokokSensus: 70, janjangSensus: 360, rasio: 5.14 },
+      { periode: 'Q3 2026', estate: 'Estate 4', kebun: '2', afdeling: 'D2', blok: 'E02', pokokSampel: 8, pokokSensus: 80, janjangSensus: 420, rasio: 5.25 },
+      { periode: 'Q4 2026', estate: 'Estate 1', kebun: '1', afdeling: '1', blok: 'A04', pokokSampel: 13, pokokSensus: 130, janjangSensus: 690, rasio: 5.31 },
+      { periode: 'Q4 2026', estate: 'Estate 2', kebun: '2', afdeling: 'B4', blok: 'C05', pokokSampel: 12, pokokSensus: 120, janjangSensus: 620, rasio: 5.17 },
+      { periode: 'Q4 2026', estate: 'Estate 3', kebun: '1', afdeling: 'C1', blok: 'D04', pokokSampel: 15, pokokSensus: 150, janjangSensus: 780, rasio: 5.20 },
+      { periode: 'Q4 2026', estate: 'Estate 4', kebun: '2', afdeling: 'D2', blok: 'E03', pokokSampel: 10, pokokSensus: 100, janjangSensus: 520, rasio: 5.20 }
+    ];
+
+    const viewPeriods = [...new Set(viewData.map(item => item.periode))];
+    const viewEstates = [...new Set(viewData.map(item => item.estate))];
+    const viewKebuns = [...new Set(viewData.map(item => item.kebun))];
+    const viewAfdeling = [...new Set(viewData.map(item => item.afdeling))];
+
+    function populateViewFilters() {
+      viewPeriodeSelect.innerHTML = viewPeriods.map(period => `<option value="${period}">${period}</option>`).join('');
+      viewEstateSelect.innerHTML = ['All', ...viewEstates].map(value => `<option value="${value}">${value}</option>`).join('');
+      viewKebunSelect.innerHTML = ['All', ...viewKebuns].map(value => `<option value="${value}">${value}</option>`).join('');
+      viewAfdelingSelect.innerHTML = ['All', ...viewAfdeling].map(value => `<option value="${value}">${value}</option>`).join('');
+    }
+
+    function filterViewData() {
+      const periode = viewPeriodeSelect.value;
+      const estate = viewEstateSelect.value;
+      const kebun = viewKebunSelect.value;
+      const afdeling = viewAfdelingSelect.value;
+      currentViewRows = viewData.filter(item =>
+        item.periode === periode &&
+        (estate === 'All' || item.estate === estate) &&
+        (kebun === 'All' || item.kebun === kebun) &&
+        (afdeling === 'All' || item.afdeling === afdeling)
+      );
+      currentViewPage = 1;
+      renderViewTable();
+    }
+
+    function renderViewTable() {
+      const tableBody = document.getElementById('view-table');
+      const pageCount = Math.max(1, Math.ceil(currentViewRows.length / rowsPerPage));
+      if (currentViewPage > pageCount) currentViewPage = pageCount;
+      const startIndex = (currentViewPage - 1) * rowsPerPage;
+      const pageRows = currentViewRows.slice(startIndex, startIndex + rowsPerPage);
+      let tableHtml = pageRows.map((item, index) => {
+        const kasieNote = rejectNotes[item.blok] || '-';
+        const estateNote = estateRejectNotes[item.blok] || '-';
+        return `
+        <tr>
+          <td>${startIndex + index + 1}</td>
+          <td>${item.estate}</td>
+          <td>${item.kebun}</td>
+          <td>${item.afdeling}</td>
+          <td>${item.blok}</td>
+          <td>${item.pokokSampel}</td>
+          <td>${item.pokokSensus}</td>
+          <td>${item.janjangSensus}</td>
+          <td class="highlight-value">${item.rasio}</td>
+          <td>${kasieNote}</td>
+          <td>${estateNote}</td>
+        </tr>`;
+      }).join('');
+      const blankRows = rowsPerPage - pageRows.length;
+      for (let i = 0; i < blankRows; i++) {
+        tableHtml += '<tr class="placeholder"><td colspan="11">&nbsp;</td></tr>';
+      }
+      tableBody.innerHTML = tableHtml;
+      document.getElementById('view-page-info').textContent = `Page ${currentViewPage} / ${pageCount}`;
+      document.getElementById('view-prev').disabled = currentViewPage <= 1;
+      document.getElementById('view-next').disabled = currentViewPage >= pageCount;
+    }
+
+    function changeViewPage(delta) {
+      const pageCount = Math.max(1, Math.ceil(currentViewRows.length / rowsPerPage));
+      currentViewPage = Math.min(Math.max(1, currentViewPage + delta), pageCount);
+      renderViewTable();
+    }
+
+    function getGeneralRows(selection) {
+      if (selection === 'pt') {
+        return [...generalManagerData.estate1, ...generalManagerData.estate2, ...generalManagerData.estate3];
+      }
+      return generalManagerData[selection] || [];
+    }
+
+    function updateGeneralSummary(rows) {
+      const blokSampel = rows.reduce((sum, item) => sum + item.blokSampel, 0);
+      const blokTersensus = rows.reduce((sum, item) => sum + item.blokTersensus, 0);
+      const pokokSensus = rows.reduce((sum, item) => sum + item.pokokSensus, 0);
+      const janjangSampel = rows.reduce((sum, item) => sum + item.janjangSampel, 0);
+      const rasio = rows.length ? (janjangSampel / pokokSensus).toFixed(2) : '0.00';
+
+      document.getElementById('gm-blok-sampel').textContent = blokSampel;
+      document.getElementById('gm-blok-tersensus').textContent = blokTersensus;
+      document.getElementById('gm-pokok-sensus').textContent = pokokSensus;
+      document.getElementById('gm-janjang-sampel').textContent = janjangSampel;
+      document.getElementById('gm-rasio').textContent = rasio;
+    }
+
+    function makeSummaryRow(label, data, rowType = 'kebun') {
+      const estateCell = rowType === 'estate' ? label : data.estate || '';
+      const kebunCell = rowType === 'kebun' ? label : (rowType === 'estate' ? '' : data.kebun || '');
+      const afdelingCell = rowType === 'kebun' || rowType === 'estate' ? '' : data.afdeling || '';
+      return `
+        <tr class="summary-row">
+          <td>${estateCell}</td>
+          <td>${kebunCell}</td>
+          <td>${afdelingCell}</td>
+          <td>${data.blokSampel}</td>
+          <td>${data.blokTersensus}</td>
+          <td>${data.pokokSensus}</td>
+          <td>${data.janjangSampel}</td>
+          <td class="highlight-value">${data.rasio}</td>
+        </tr>`;
+    }
+
+    function summarizeRows(rows) {
+      return rows.reduce((sum, item) => ({
+        blokSampel: sum.blokSampel + item.blokSampel,
+        blokTersensus: sum.blokTersensus + item.blokTersensus,
+        pokokSensus: sum.pokokSensus + item.pokokSensus,
+        janjangSampel: sum.janjangSampel + item.janjangSampel,
+        rasio: 0
+      }), { blokSampel: 0, blokTersensus: 0, pokokSensus: 0, janjangSampel: 0, rasio: 0 });
+    }
+
+    function populateGeneralTable() {
+      const rows = getGeneralRows(generalSelect.value);
+      const groupedByEstate = rows.reduce((acc, item) => {
+        acc[item.estate] = acc[item.estate] || {};
+        acc[item.estate][item.kebun] = acc[item.estate][item.kebun] || [];
+        acc[item.estate][item.kebun].push(item);
+        return acc;
+      }, {});
+
+      let tableHtml = '';
+      const grandTotal = { blokSampel: 0, blokTersensus: 0, pokokSensus: 0, janjangSampel: 0 };
+
+      Object.keys(groupedByEstate).forEach(estateName => {
+        const estateKebuns = groupedByEstate[estateName];
+        let estateTotal = { blokSampel: 0, blokTersensus: 0, pokokSensus: 0, janjangSampel: 0 };
+
+        Object.keys(estateKebuns).forEach(kebunName => {
+          const kebunRows = estateKebuns[kebunName];
+          kebunRows.forEach(item => {
+            tableHtml += `
+              <tr>
+                <td>${item.estate}</td>
+                <td>${item.kebun}</td>
+                <td>${item.afdeling}</td>
+                <td>${item.blokSampel}</td>
+                <td>${item.blokTersensus}</td>
+                <td>${item.pokokSensus}</td>
+                <td>${item.janjangSampel}</td>
+                <td class="highlight-value">${item.rasio}</td>
+              </tr>`;
+          });
+
+          const kebunSummary = summarizeRows(kebunRows);
+          kebunSummary.rasio = kebunSummary.pokokSensus ? (kebunSummary.janjangSampel / kebunSummary.pokokSensus).toFixed(2) : '0.00';
+          tableHtml += makeSummaryRow(`Total Kebun ${kebunName}`, kebunSummary, 'kebun');
+
+          estateTotal.blokSampel += kebunSummary.blokSampel;
+          estateTotal.blokTersensus += kebunSummary.blokTersensus;
+          estateTotal.pokokSensus += kebunSummary.pokokSensus;
+          estateTotal.janjangSampel += kebunSummary.janjangSampel;
+        });
+
+        estateTotal.rasio = estateTotal.pokokSensus ? (estateTotal.janjangSampel / estateTotal.pokokSensus).toFixed(2) : '0.00';
+        tableHtml += makeSummaryRow(`Total ${estateName}`, estateTotal, 'estate');
+
+        grandTotal.blokSampel += estateTotal.blokSampel;
+        grandTotal.blokTersensus += estateTotal.blokTersensus;
+        grandTotal.pokokSensus += estateTotal.pokokSensus;
+        grandTotal.janjangSampel += estateTotal.janjangSampel;
+      });
+
+      if (generalSelect.value === 'pt') {
+        grandTotal.rasio = grandTotal.pokokSensus ? (grandTotal.janjangSampel / grandTotal.pokokSensus).toFixed(2) : '0.00';
+        tableHtml += makeSummaryRow('Total PT', grandTotal, 'estate');
+      }
+
+      document.getElementById('gm-table').innerHTML = tableHtml;
+      updateGeneralSummary(rows);
+    }
+
+    function handleGeneralApprove() {
+      if (generalSelect.value === 'pt') {
+        alert('Approve hanya dapat dilakukan per estate, tidak untuk rekap seluruh PT. Silakan pilih Estate 1 / Estate 2 / Estate 3.');
+        return;
+      }
+      const selection = generalSelect.options[generalSelect.selectedIndex].text;
+      alert(`Data ${selection} disetujui oleh General Manager.`);
+    }
+
+    function updateGeneralApproveButtonState() {
+      const approveButton = document.getElementById('gm-approve-button');
+      if (!approveButton) return;
+      approveButton.disabled = generalSelect.value === 'pt';
+      approveButton.classList.toggle('btn-secondary', generalSelect.value === 'pt');
+      approveButton.classList.toggle('btn-primary', generalSelect.value !== 'pt');
+    }
+
+    function updateDetails(blockId) {
+      const block = blocks.find(item => item.id === blockId);
+      if (!block) return;
+      document.getElementById('detail-pokok').textContent = block.pokok;
+      document.getElementById('detail-sampel').textContent = block.sampel;
+      document.getElementById('detail-janjang').textContent = block.janjang;
+      document.getElementById('detail-rasio').textContent = block.rasio;
+      document.getElementById('detail-gps').textContent = block.gps;
+      document.getElementById('detail-tahun').textContent = block.tahun;
+      document.getElementById('detail-varietas').textContent = block.varietas;
+      rejectNoteTextarea.value = rejectNotes[blockId] || '';
+      updateKasieBatalButtonState();
+      document.getElementById('history-body').innerHTML = block.history.map(item => {
+        const rasio = item.pokok ? (item.janjang / item.pokok).toFixed(2) : '0.00';
+        return `
+          <div class="history-card">
+            <strong>${item.periode}</strong>
+            <span>Realisasi janjang per pokok</span>
+            <span>${rasio}</span>
+          </div>`;
+      }).join('');
+      currentPhotoRows = block.photos.map(item => ({ ...item, blockName: block.name }));
+      currentPhotoPage = 1;
+      renderPhotoTable();
+    }
+
+    function saveRejectNote() {
+      const blockId = select.value;
+      rejectNotes[blockId] = rejectNoteTextarea.value.trim();
+      alert(`Catatan reject untuk blok ${blockId} telah disimpan.`);
+      if (!document.getElementById('page-view').classList.contains('hidden')) {
+        renderViewTable();
+      }
+    }
+
+    function updateKasieBatalButtonState() {
+      if (!kasieBatalButton) return;
+      const hasNote = rejectNoteTextarea.value.trim().length > 0;
+      kasieBatalButton.disabled = !hasNote;
+    }
+
+    rejectNoteTextarea.addEventListener('input', updateKasieBatalButtonState);
+
+    function handleAction(action) {
+      const blockId = select.value;
+      if (action === 'batal') {
+        if (!rejectNoteTextarea.value.trim()) {
+          alert('Catatan batal approve harus diisi sebelum membatalkan approve.');
+          updateKasieBatalButtonState();
+          return;
+        }
+      }
+      const message = action === 'approve'
+        ? `Blok ${blockId} disetujui.`
+        : `Blok ${blockId} dibatalkan approve.`;
+      alert(message);
+    }
+
+    function exportTableToCSV(tableId, filename) {
+      const table = document.getElementById(tableId);
+      if (!table) return;
+      const rows = Array.from(table.querySelectorAll('tr'));
+      const csv = rows.map(row => {
+        const cells = Array.from(row.querySelectorAll('th, td'));
+        return cells.map(cell => `"${cell.innerText.replace(/\"/g, '""')}"`).join(',');
+      }).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportEstateDetailCSV() {
+      const detailRows = [
+        ['Blok', document.getElementById('estate-detail-blok').innerText],
+        ['Jumlah pokok sensus', document.getElementById('estate-detail-pokok').innerText],
+        ['Pokok sampel minimal', document.getElementById('estate-detail-sampel').innerText],
+        ['Jumlah janjang sensus', document.getElementById('estate-detail-janjang').innerText],
+        ['Janjang per pokok blok', document.getElementById('estate-detail-rasio').innerText],
+        ['Status persetujuan Kasie', document.getElementById('estate-detail-status').innerText]
+      ];
+      const csv = detailRows.map(row => `"${row[0]}" , "${row[1]}"`).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'estate-detail.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    let isLoggedIn = false;
+    function toggleAuth() {
+      isLoggedIn = !isLoggedIn;
+      const authButton = document.getElementById('auth-button');
+      if (authButton) {
+        authButton.textContent = isLoggedIn ? 'Logout' : 'Login';
+      }
+      alert(isLoggedIn ? 'Login berhasil.' : 'Logout berhasil.');
+    }
+
+    function toggleList(listId) {
+      const list = document.getElementById(listId);
+      if (!list) return;
+      list.classList.toggle('visible');
+    }
+
+    generalSelect.addEventListener('change', () => {
+      populateGeneralTable();
+      updateGeneralApproveButtonState();
+    });
+
+    populateDashboard();
+    populateBlocks();
+    populateEstateDashboard();
+    populateEstateTable();
+    populateGeneralTable();
+    updateGeneralApproveButtonState();
+    populateViewFilters();
+    filterViewData();
+  </script>
+</body>
+</html>

@@ -602,7 +602,7 @@
           <td class="highlight-value">${item.rasio}</td>
           <td><button class="btn primary" onclick="handleEstateAction('approve','${item.id}')">Approve</button> <button class="btn secondary" onclick="handleEstateAction('reject','${item.id}')" ${rejectDisabled}>Reject</button></td>
           <td><button class="btn secondary estate-detail-btn" data-id="${item.id}">Detail</button></td>
-          <td><input type="text" class="reject-note-input" data-id="${item.id}" value="${estateRejectNotes[item.id] || ''}" placeholder="Catatan reject" oninput="setEstateRejectNoteValue('${item.id}', this.value)"></td>
+          <td><input type="text" class="reject-note-input" data-id="${item.id}" value="${estateRejectNotes[item.id] || ''}" placeholder="Catatan reject" oninput="setEstateRejectNoteValue('${item.id}', this.value, this)"></td>
         </tr>`;
       }).join('');
       const blankRows = rowsPerPage - pageRows.length;
@@ -670,9 +670,18 @@
       changePage('estate');
     }
 
-    function setEstateRejectNoteValue(blockId, value) {
+    function setEstateRejectNoteValue(blockId, value, inputElement) {
       estateRejectNotes[blockId] = value;
-      renderEstateTable();
+      const note = value.trim();
+      if (inputElement) {
+        const row = inputElement.closest('tr');
+        if (row) {
+          const rejectButton = row.querySelector('button.secondary');
+          if (rejectButton) {
+            rejectButton.disabled = !note;
+          }
+        }
+      }
     }
 
     function handleEstateAction(action, blockId) {
@@ -1051,3 +1060,4 @@
   </script>
 </body>
 </html>
+
